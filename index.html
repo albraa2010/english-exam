@@ -114,6 +114,14 @@ textarea{
 
 /* ===== اسم الطالب + إرسال النتيجة ===== */
 .nameWrap{margin-top:16px}
+.accTabs{display:flex;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px}
+.accTabs button{flex:1;min-height:38px;border:0;background:transparent;border-radius:9px;font:inherit;font-weight:700;font-size:13px;color:var(--muted)}
+.accTabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.btn2{display:block;width:100%;border:0;border-radius:12px;padding:12px 14px;font:inherit;font-size:15px;font-weight:700;background:var(--brand2);color:#fff;margin-top:10px}
+.btn2:disabled{opacity:.6}
+.linkbtn{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:8px 0;display:block;margin:2px auto 0}
+.who-line{margin:10px 0 0;font-size:14px;font-weight:700;color:var(--brand2)}
+.codebox2{font-family:ui-monospace,Menlo,monospace;font-size:22px;letter-spacing:.2em;text-align:center;padding:12px;border-radius:12px;border:1px dashed var(--brand);background:var(--bg);color:var(--brand);margin:10px 0;user-select:all}
 .nameLbl{display:block;font-weight:700;font-size:14px;margin-bottom:7px}
 .nameBox{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);
   border-radius:14px;padding:13px 14px;font-size:16px;font-family:inherit;outline:none}
@@ -317,6 +325,112 @@ function progressHTML(label){
   <div class="qmeta"><span>${label}</span><span>${pct()}%</span></div>`;
 }
 
+/* ---------- الحساب ---------- */
+const ACC_URL = "https://odmceiahmnevxkkrrlyw.supabase.co";
+const ACC_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kbWNlaWFobW5ldnhra3JybHl3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0NjQxMDcsImV4cCI6MjExNDA0MDEwN30.K2RPiLhkVgyT7pA_jB_cFZUB6yyJ1Mh2fX_qhGLFj6o";
+const ACC_TOK = "exam-account-v1";
+let EXAM_PLAYER = null, accMode = "login";
+
+function accRpc(fn, args){
+  return fetch(ACC_URL + "/rest/v1/rpc/" + fn, {
+    method:"POST",
+    headers:{ apikey:ACC_KEY, Authorization:"Bearer "+ACC_KEY, "Content-Type":"application/json" },
+    body: JSON.stringify(args || {})
+  }).then(async r=>{
+    const t = await r.text(); let d = null;
+    try{ d = JSON.parse(t); }catch(e){}
+    if(!r.ok){ const m = (d && d.message) || ("HTTP " + r.status); const er = new Error(m); er.code = m; throw er; }
+    return d;
+  });
+}
+function accErr(code){
+  return ({
+    name_taken:"الاسم ده متسجل قبل كده — ادخل بحسابك أو جرّب اسم تاني.",
+    bad_pass:"كلمة السر غلط.",
+    no_user:"مفيش حساب بالاسم ده. اعمل حساب جديد.",
+    short_pass:"كلمة السر لازم ٤ حروف على الأقل.",
+    bad_name:"الاسم لازم من حرفين لـ٢٤ حرف.",
+    bad_code:"كود الاستعادة غلط.",
+    bad_token:"الجلسة خلصت، ادخل تاني."
+  })[code] || "مشكلة في الاتصال. جرّب تاني.";
+}
+function savePlayer(p){ EXAM_PLAYER = p; try{ p ? localStorage.setItem(ACC_TOK, JSON.stringify(p)) : localStorage.removeItem(ACC_TOK); }catch(e){} }
+function loadPlayer(){ try{ const raw = localStorage.getItem(ACC_TOK); if(raw) EXAM_PLAYER = JSON.parse(raw); }catch(e){} }
+
+function mountAuth(){
+  loadPlayer();
+  const tabs = document.getElementById("accTabs");
+  const go = document.getElementById("accGo");
+  const forgot = document.getElementById("forgotBtn");
+  const rec = document.getElementById("recWrap");
+  const err = document.getElementById("nameErr");
+  const whoLine = document.getElementById("whoLine");
+  const startBtn = document.getElementById("startBtn");
+  const nBox = document.getElementById("nameBox");
+  const pBox = document.getElementById("passBox");
+
+  function setMode(m){
+    accMode = m;
+    [].forEach.call(tabs.children, b=> b.classList.toggle("on", b.dataset.m === m));
+    rec.hidden = (m !== "recover");
+    forgot.hidden = (m === "recover");
+    go.textContent = m === "login" ? "دخول" : m === "signup" ? "تسجيل" : "تغيير كلمة السر";
+    err.textContent = "";
+  }
+  [].forEach.call(tabs.children, b=> b.onclick = ()=> setMode(b.dataset.m));
+  forgot.onclick = ()=> setMode("recover");
+
+  function signedIn(d){
+    savePlayer({ id:d.id, token:d.token, name:d.name });
+    whoLine.hidden = false;
+    whoLine.textContent = "مسجل باسم: " + d.name;
+    startBtn.disabled = false;
+    err.textContent = "";
+    go.textContent = "تم";
+    go.disabled = true;
+  }
+  function showCode(name, code){
+    const wrap = document.getElementById("accWrap");
+    wrap.innerHTML = `<p class="muted" style="margin:0">احفظ كود الاستعادة ده — هتحتاجه لو نسيت كلمة السر. بيظهر مرة واحدة بس.</p>
+      <div class="codebox2" id="codeShow">${esc(code)}</div>
+      <button class="btn2" id="codeDone" type="button">حفظته — ابدأ الامتحان</button>
+      <p class="muted" style="font-size:13px;margin-top:8px">مسجل باسم ${esc(name)}.</p>`;
+    document.getElementById("codeDone").onclick = ()=>{
+      const st = document.getElementById("startBtn");
+      st.disabled = false;
+      st.focus();
+    };
+  }
+  function submit(){
+    const nm = (nBox.value||"").trim();
+    const ps = (pBox.value||"");
+    const cd = document.getElementById("codeBox") ? (document.getElementById("codeBox").value||"").trim() : "";
+    const np = document.getElementById("newBox") ? (document.getElementById("newBox").value||"") : "";
+    err.textContent = "";
+    if(nm.length < 2){ err.textContent = "اكتب اسمك (حرفين على الأقل)."; nBox.focus(); return; }
+    if(accMode !== "recover" && ps.length < 4){ err.textContent = "كلمة السر لازم ٤ حروف على الأقل."; pBox.focus(); return; }
+    if(accMode === "recover" && (cd.length < 4 || np.length < 4)){ err.textContent = "اكتب الكود وكلمة السر الجديدة."; return; }
+    go.disabled = true; go.textContent = "لحظة…";
+    const done = ()=> { go.disabled = false; go.textContent = accMode === "login" ? "دخول" : accMode === "signup" ? "تسجيل" : "تغيير كلمة السر"; };
+    let pr;
+    if(accMode === "login") pr = accRpc("game_login", { p_name:nm, p_pass:ps }).then(d=>{ signedIn(d); done(); });
+    else if(accMode === "signup") pr = accRpc("game_signup", { p_name:nm, p_pass:ps }).then(d=>{ signedIn(d); showCode(d.name, d.code); });
+    else pr = accRpc("game_recover", { p_name:nm, p_code:cd, p_newpass:np }).then(d=>{ signedIn(d); showCode(d.name, d.code); });
+    pr.catch(e=>{ err.textContent = accErr(e.code || e.message); done(); });
+  }
+  go.onclick = submit;
+  pBox.addEventListener("keydown", ev=>{ if(ev.key === "Enter"){ ev.preventDefault(); submit(); } });
+
+  if(EXAM_PLAYER && EXAM_PLAYER.id){
+    whoLine.hidden = false;
+    whoLine.textContent = "مسجل باسم: " + EXAM_PLAYER.name;
+    startBtn.disabled = false;
+    go.disabled = true; go.textContent = "تم";
+    accRpc("game_load", { p_token: EXAM_PLAYER.token }).then(d=>{ if(d && d.name){ savePlayer({ id:d.id, token:EXAM_PLAYER.token, name:d.name }); whoLine.textContent = "مسجل باسم: " + d.name; } })
+      .catch(()=>{ savePlayer(null); startBtn.disabled = true; go.disabled = false; go.textContent = "دخول"; whoLine.hidden = true; });
+  }
+}
+
 /* ---------- شاشة البداية ---------- */
 function esc(v){
   return String(v==null?"":v).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -336,30 +450,44 @@ function renderIntro(){
     <p class="muted">الاختيار من متعدد: تختار الإجابة، يظهر فورًا صح ولا غلط مع السبب، وبعدها «التالي».
     المقالي: تكتب إجابتك، تشوف نموذج الإجابة ونقاط التصحيح، وتقيّم نفسك (صح / نص / غلط).</p>
     <p class="muted">الدرجة النهائية من ${TOTAL_PTS}، والوقت بيتحسب من أول ما تبدأ لحد ما تشوف نتيجتك.</p>
-    <div class="nameWrap">
-      <label class="nameLbl" for="nameBox">اكتب اسمك قبل ما تبدأ</label>
-      <input class="nameBox" id="nameBox" type="text" maxlength="40" autocomplete="name"
-             enterkeyhint="go" placeholder="الاسم" value="${esc(savedName)}">
+    <div class="nameWrap" id="accWrap">
+      <div class="accTabs" id="accTabs">
+        <button type="button" data-m="login" class="on">دخول</button>
+        <button type="button" data-m="signup">حساب جديد</button>
+      </div>
+      <label class="nameLbl" for="nameBox">الاسم</label>
+      <input class="nameBox" id="nameBox" type="text" maxlength="24" autocomplete="username"
+             enterkeyhint="next" placeholder="اسمك زي ما هيظهر في النتائج" value="${esc(savedName)}">
+      <label class="nameLbl" for="passBox" style="margin-top:10px">كلمة السر</label>
+      <input class="nameBox" id="passBox" type="password" autocomplete="current-password" enterkeyhint="go" placeholder="كلمة السر">
+      <div id="recWrap" hidden>
+        <label class="nameLbl" for="codeBox" style="margin-top:10px">كود الاستعادة</label>
+        <input class="nameBox" id="codeBox" type="text" maxlength="12" autocomplete="one-time-code" placeholder="مثال: 3A7CB1">
+        <label class="nameLbl" for="newBox" style="margin-top:10px">كلمة السر الجديدة</label>
+        <input class="nameBox" id="newBox" type="password" autocomplete="new-password">
+      </div>
       <p class="err" id="nameErr"></p>
+      <button class="btn2" id="accGo" type="button">دخول</button>
+      <button class="linkbtn" id="forgotBtn" type="button">نسيت كلمة السر؟</button>
+      <p class="who-line" id="whoLine" hidden></p>
     </div>
-    <button class="btn" id="startBtn" type="button">ابدأ الامتحان</button>
+    <button class="btn" id="startBtn" type="button" disabled>ابدأ الامتحان</button>
   </div>`;
   const nameBox = document.getElementById("nameBox");
   const nameErr = document.getElementById("nameErr");
+  const startBtn = document.getElementById("startBtn");
   const start = ()=>{
-    let nm = (nameBox.value||"").replace(/\s+/g," ").trim();
-    if(nm.length < 2){ nameErr.textContent = "اكتب اسمك الأول على الأقل."; nameBox.focus(); return; }
-    if(nm.length > 40) nm = nm.slice(0,40);
+    if(!EXAM_PLAYER || !EXAM_PLAYER.id){ nameErr.textContent = "ادخل بحسابك الأول."; return; }
+    const nm = EXAM_PLAYER.name;
     nameErr.textContent = "";
-    try{ localStorage.setItem("exam-name", nm); }catch(e){}
     state = buildAttempt(false);
     state.name = nm;
     state.startedAt = Date.now();
     renderMCQ(); window.scrollTo(0,0);
   };
-  document.getElementById("startBtn").onclick = start;
+  startBtn.onclick = start;
   nameBox.addEventListener("input", ()=>{ if(nameErr.textContent) nameErr.textContent = ""; });
-  nameBox.addEventListener("keydown", ev=>{ if(ev.key === "Enter"){ ev.preventDefault(); start(); } });
+  mountAuth();
 }
 
 /* ---------- سؤال اختيار من متعدد ---------- */
@@ -521,6 +649,7 @@ function renderResult(){
 
   /* ---- إرسال النتيجة تلقائيًا ---- */
   submitResult({
+    player_id: (EXAM_PLAYER && EXAM_PLAYER.id) || null,
     name: (state.name||"").trim().slice(0,40) || "بدون اسم",
     score: score,
     total: TOTAL_PTS,
