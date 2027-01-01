@@ -111,6 +111,20 @@ textarea{
 .hidden{display:none}
 .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
 @media (max-width:420px){ .qtext{font-size:16px} .opt{font-size:15px} }
+
+/* ===== اسم الطالب + إرسال النتيجة ===== */
+.nameWrap{margin-top:16px}
+.nameLbl{display:block;font-weight:700;font-size:14px;margin-bottom:7px}
+.nameBox{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:14px;padding:13px 14px;font-size:16px;font-family:inherit;outline:none}
+.nameBox:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(31,95,191,.16)}
+.err{color:var(--bad);font-size:13px;margin:6px 0 0;min-height:18px}
+.sendline{margin-top:14px;font-size:14px;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;text-align:center}
+.sendline.ok{color:var(--ok)}
+.sendline.bad{color:var(--bad)}
+.linkbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;
+  padding:5px 10px;font-family:inherit;font-size:13px;cursor:pointer}
+.who{text-align:center;font-size:14px;color:var(--muted);margin-top:8px}
 </style>
 </head>
 <body>
@@ -287,7 +301,8 @@ function buildAttempt(shouldShuffle){
     const a = order.indexOf(src.a);
     return {src, opts, a, picked:null};
   });
-  return {qs, i:0, phase:"mcq", essays: ESSAY.map(e=>({...e, text:"", grade:null, shown:false}))};
+  return {qs, i:0, phase:"mcq", name:"", startedAt:null, finishedAt:null,
+          essays: ESSAY.map(e=>({...e, text:"", grade:null, shown:false}))};
 }
 
 const app = document.getElementById("app");
@@ -303,8 +318,13 @@ function progressHTML(label){
 }
 
 /* ---------- شاشة البداية ---------- */
+function esc(v){
+  return String(v==null?"":v).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
 function renderIntro(){
   foot.textContent = "";
+  let savedName = "";
+  try{ savedName = localStorage.getItem("exam-name") || ""; }catch(e){}
   app.innerHTML = `
   <div class="card">
     <h1>امتحان الإنجليزي التفاعلي</h1>
@@ -315,10 +335,30 @@ function renderIntro(){
     </div>
     <p class="muted">الاختيار من متعدد: تختار الإجابة، يظهر فورًا صح ولا غلط مع السبب، وبعدها «التالي».
     المقالي: تكتب إجابتك، تشوف نموذج الإجابة ونقاط التصحيح، وتقيّم نفسك (صح / نص / غلط).</p>
-    <p class="muted">الدرجة النهائية من ${TOTAL_PTS}.</p>
+    <p class="muted">الدرجة النهائية من ${TOTAL_PTS}، والوقت بيتحسب من أول ما تبدأ لحد ما تشوف نتيجتك.</p>
+    <div class="nameWrap">
+      <label class="nameLbl" for="nameBox">اكتب اسمك قبل ما تبدأ</label>
+      <input class="nameBox" id="nameBox" type="text" maxlength="40" autocomplete="name"
+             enterkeyhint="go" placeholder="الاسم" value="${esc(savedName)}">
+      <p class="err" id="nameErr"></p>
+    </div>
     <button class="btn" id="startBtn" type="button">ابدأ الامتحان</button>
   </div>`;
-  document.getElementById("startBtn").onclick = ()=>{ state = buildAttempt(false); renderMCQ(); window.scrollTo(0,0); };
+  const nameBox = document.getElementById("nameBox");
+  const nameErr = document.getElementById("nameErr");
+  const start = ()=>{
+    let nm = (nameBox.value||"").replace(/\s+/g," ").trim();
+    if(nm.length < 2){ nameErr.textContent = "اكتب اسمك الأول على الأقل."; nameBox.focus(); return; }
+    if(nm.length > 40) nm = nm.slice(0,40);
+    nameErr.textContent = "";
+    try{ localStorage.setItem("exam-name", nm); }catch(e){}
+    state = buildAttempt(false);
+    state.name = nm;
+    state.startedAt = Date.now();
+    renderMCQ(); window.scrollTo(0,0);
+  };
+  document.getElementById("startBtn").onclick = start;
+  nameBox.addEventListener("keydown", ev=>{ if(ev.key === "Enter"){ ev.preventDefault(); start(); } });
 }
 
 /* ---------- سؤال اختيار من متعدد ---------- */
@@ -424,25 +464,36 @@ function renderEssay(){
 }
 
 /* ---------- النتيجة ---------- */
+function fmtDuration(sec){
+  sec = Math.max(0, Math.round(sec||0));
+  const m = Math.floor(sec/60), s = sec%60;
+  if(m === 0) return s + " ثانية";
+  return m + " دقيقة" + (s ? " و " + s + " ثانية" : "");
+}
+
 function renderResult(){
   state.phase = "result";
+  state.finishedAt = Date.now();
   const mcqRight = state.qs.filter(q=>q.picked===q.a).length;
   const essayPts = state.essays.reduce((s,e)=>s+(e.grade||0),0);
   const score = mcqRight + essayPts;
   const percent = Math.round(score/TOTAL_PTS*100);
   const wrong = state.qs.filter(q=>q.picked!==q.a);
+  const durationSec = Math.round((state.finishedAt - (state.startedAt||state.finishedAt))/1000);
   app.innerHTML = `
   <div class="card">
     <div class="score">
       <div class="muted">درجتك</div>
       <div class="big">${score} / ${TOTAL_PTS}</div>
       <div class="pct">${percent}%</div>
+      <div class="who">${esc(state.name)} · الوقت: ${fmtDuration(durationSec)}</div>
     </div>
     <div class="split">
       <div class="pill"><b>${mcqRight} / ${TOTAL_MCQ}</b><span class="muted">اختيار من متعدد</span></div>
       <div class="pill"><b>${essayPts} / ${TOTAL_ESSAY}</b><span class="muted">مقالي (تقييمك)</span></div>
     </div>
-    <h2>مراجعة غلطاتك (${wrong.length})</h2>
+    <div class="sendline" id="sendLine">⏳ بنسجّل نتيجتك…</div>
+    <h2 style="margin-top:20px">مراجعة غلطاتك (${wrong.length})</h2>
     ${wrong.length===0?`<p class="muted">مفيش ولا غلطة في الاختيار من متعدد 🎉</p>`:""}
     ${wrong.map(q=>`
       <div class="rev">
@@ -464,8 +515,63 @@ function renderResult(){
     }).join("")}
     <button class="btn" id="againBtn" type="button">أعد الامتحان (بترتيب مختلف)</button>
   </div>`;
-  document.getElementById("againBtn").onclick = ()=>{ attempt++; state = buildAttempt(true); renderMCQ(); window.scrollTo(0,0); };
+  document.getElementById("againBtn").onclick = ()=>{ const nm = state.name; attempt++; state = buildAttempt(true); state.name = nm; renderIntro2(); window.scrollTo(0,0); };
   foot.textContent = "امتحان تدريبي على منهج الترم الأول — الإجابات من ملفات الشرح.";
+
+  /* ---- إرسال النتيجة تلقائيًا ---- */
+  submitResult({
+    name: (state.name||"").trim().slice(0,40) || "بدون اسم",
+    score: score,
+    total: TOTAL_PTS,
+    percent: percent,
+    mcq_correct: mcqRight,
+    mcq_wrong: state.qs.length - mcqRight,
+    essay_pts: essayPts,
+    duration_seconds: durationSec
+  });
+}
+
+/* بعد «أعد الامتحان» بيرجع لخانة الاسم */
+function renderIntro2(){
+  const keepName = (state && state.name) || "";
+  renderIntro();
+  const box = document.getElementById("nameBox");
+  if(box && keepName){ box.value = keepName; }
+}
+
+/* ---------- الاتصال بقاعدة النتائج ---------- */
+const SB_URL = "https://odmceiahmnevxkkrrlyw.supabase.co";
+const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kbWNlaWFobW5ldnhra3JybHl3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0NjQxMDcsImV4cCI6MjExNDA0MDEwN30.K2RPiLhkVgyT7pA_jB_cFZUB6yyJ1Mh2fX_qhGLFj6o";
+
+function submitResult(payload){
+  const line = document.getElementById("sendLine");
+  if(!line) return;
+  line.className = "sendline";
+  line.textContent = "⏳ بنسجّل نتيجتك…";
+  let ctrl = null, timer = null;
+  try{ ctrl = new AbortController(); timer = setTimeout(()=>ctrl.abort(), 12000); }catch(e){}
+  fetch(SB_URL + "/rest/v1/exam_results", {
+    method: "POST",
+    headers: {
+      "apikey": SB_KEY,
+      "Authorization": "Bearer " + SB_KEY,
+      "Content-Type": "application/json",
+      "Prefer": "return=minimal"
+    },
+    body: JSON.stringify(payload),
+    signal: ctrl ? ctrl.signal : undefined
+  }).then(r=>{
+    if(timer) clearTimeout(timer);
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    line.className = "sendline ok";
+    line.textContent = "✅ نتيجتك اتسجلت";
+  }).catch(()=>{
+    if(timer) clearTimeout(timer);
+    line.className = "sendline bad";
+    line.innerHTML = '⚠️ النتيجة ما اتسجلتش (يمكن النت فصل). <button class="linkbtn" type="button" id="retrySend">جرّب تاني</button>';
+    const b = document.getElementById("retrySend");
+    if(b) b.onclick = ()=> submitResult(payload);
+  });
 }
 
 /* ---------- الوضع الفاتح/الداكن ---------- */
