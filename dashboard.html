@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة نتائج امتحان الإنجليزي</title>
+<style>
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --ink:#14213d; --muted:#5b6b8c; --line:#dfe5f1;
+  --brand:#1f5fbf; --brand2:#2fa36b; --ok:#1c8f57; --bad:#c02b2b; --badbg:#fdeaea;
+  --shadow:0 6px 24px rgba(20,33,61,.08);
+}
+[data-theme="dark"]{
+  --bg:#0e1420; --card:#18202f; --ink:#eaf0fb; --muted:#9fb0cd; --line:#2a3549;
+  --brand:#5b9bf3; --brand2:#4ecb8d; --ok:#54d39a; --bad:#ff7b7b; --badbg:#34161a;
+  --shadow:0 6px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",system-ui,-apple-system,Arial,sans-serif;
+  font-size:16px;line-height:1.6;-webkit-text-size-adjust:100%}
+.wrap{max-width:860px;margin:0 auto;padding:14px 14px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 12px}
+.brand{font-weight:700;font-size:15px;color:var(--muted)}
+.iconbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;
+  padding:7px 12px;font-size:14px;cursor:pointer;font-family:inherit}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+h1{font-size:20px;margin:0 0 6px}
+h2{font-size:17px;margin:0 0 10px}
+p{margin:0 0 10px}
+.muted{color:var(--muted);font-size:14px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px 16px;font-size:16px;font-weight:700;
+  font-family:inherit;cursor:pointer;background:var(--brand);color:#fff;margin-top:12px}
+.btn:active{transform:scale(.99)}
+.btn:disabled{opacity:.6}
+input{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;
+  padding:13px 14px;font-size:16px;font-family:inherit;outline:none}
+input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(31,95,191,.16)}
+.err{color:var(--bad);font-size:13px;margin:8px 0 0;min-height:18px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0 4px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:22px;line-height:1.2}
+.stat span{font-size:12px;color:var(--muted)}
+.rows{margin-top:14px}
+.row{border-top:1px dashed var(--line);padding:11px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row:first-child{border-top:0}
+.nm{font-weight:700;flex:1 1 110px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc{font-weight:800;color:var(--brand);font-variant-numeric:tabular-nums}
+.pc{font-size:13px;color:var(--brand2);font-weight:700;font-variant-numeric:tabular-nums}
+.meta{font-size:12px;color:var(--muted);width:100%;font-variant-numeric:tabular-nums}
+.del{border:1px solid var(--line);background:transparent;color:var(--bad);border-radius:10px;
+  padding:3px 8px;font-size:13px;cursor:pointer;font-family:inherit}
+.empty{color:var(--muted);text-align:center;padding:18px 0}
+.refresh{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;
+  padding:7px 12px;font-size:14px;cursor:pointer;font-family:inherit}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.hidden{display:none}
+@media (max-width:420px){ .stats{grid-template-columns:1fr 1fr} .stat:last-child{grid-column:span 2} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">لوحة النتائج · امتحان الإنجليزي</div>
+    <button class="iconbtn" id="themeBtn" type="button">🌙 داكن</button>
+  </div>
+  <div id="app"></div>
+</div>
+
+<script>
+'use strict';
+const SB_URL = "https://odmceiahmnevxkkrrlyw.supabase.co";
+const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kbWNlaWFobW5ldnhra3JybHl3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0NjQxMDcsImV4cCI6MjExNDA0MDEwN30.K2RPiLhkVgyT7pA_jB_cFZUB6yyJ1Mh2fX_qhGLFj6o";
+
+const app = document.getElementById("app");
+let pass = "";
+try{ pass = sessionStorage.getItem("exam-admin-pass") || ""; }catch(e){}
+
+function esc(v){
+  return String(v==null?"":v).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function fmtDate(iso){
+  try{
+    return new Date(iso).toLocaleString("ar-EG-u-nu-latn",{
+      timeZone:"Africa/Cairo", hour12:true,
+      day:"numeric", month:"long", year:"numeric", hour:"numeric", minute:"2-digit"
+    });
+  }catch(e){ return iso; }
+}
+function fmtDur(sec){
+  sec = Math.max(0, Math.round(sec||0));
+  const h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), s = sec%60;
+  if(h > 0) return h + " س " + m + " د";
+  if(m > 0) return m + " د " + (s?s+" ث":"");
+  return s + " ث";
+}
+function rpc(fn, args){
+  return fetch(SB_URL + "/rest/v1/rpc/" + fn, {
+    method:"POST",
+    headers:{ "apikey":SB_KEY, "Authorization":"Bearer "+SB_KEY, "Content-Type":"application/json" },
+    body: JSON.stringify(args || {})
+  }).then(async r=>{
+    if(!r.ok){ let t = ""; try{ t = await r.text(); }catch(e){} throw new Error(t || ("HTTP " + r.status)); }
+    return r.json();
+  });
+}
+
+/* ---------- شاشة كلمة السر ---------- */
+function renderLogin(msg){
+  app.innerHTML = `
+  <div class="card">
+    <h1>لوحة النتائج</h1>
+    <p class="muted">خاصة بصاحب الامتحان. اكتب كلمة السر عشان تشوف كل اللي سجّلوا.</p>
+    <input id="passBox" type="password" autocomplete="current-password" placeholder="كلمة السر" enterkeyhint="go">
+    <p class="err" id="passErr">${esc(msg||"")}</p>
+    <button class="btn" id="loginBtn" type="button">دخول</button>
+  </div>`;
+  const box = document.getElementById("passBox");
+  const err = document.getElementById("passErr");
+  const btn = document.getElementById("loginBtn");
+  const go = ()=>{
+    const v = (box.value||"").trim();
+    if(!v){ err.textContent = "اكتب كلمة السر."; box.focus(); return; }
+    btn.disabled = true; err.textContent = "";
+    rpc("exam_admin_list", { p_pass: v })
+      .then(rows=>{
+        btn.disabled = false;
+        pass = v;
+        try{ sessionStorage.setItem("exam-admin-pass", v); }catch(e){}
+        renderList(Array.isArray(rows) ? rows : []);
+      })
+      .catch(e=>{
+        btn.disabled = false;
+        const msg = String((e && e.message) || "");
+        err.textContent = msg.indexOf("bad_password") >= 0 ? "كلمة السر غلط." : "حصل خطأ في الاتصال. جرّب تاني.";
+        if(box.select) box.select();
+      });
+  };
+  btn.onclick = go;
+  box.addEventListener("keydown", e=>{ if(e.key === "Enter"){ e.preventDefault(); go(); } });
+  box.focus();
+}
+
+/* ---------- القائمة ---------- */
+function renderList(rows){
+  const n = rows.length;
+  const avgScore = n ? rows.reduce((s,r)=>s + Number(r.score), 0) / n : 0;
+  const avgPct = n ? rows.reduce((s,r)=>s + Number(r.percent), 0) / n : 0;
+  const best = n ? Math.max.apply(null, rows.map(r=>Number(r.score))) : 0;
+  app.innerHTML = `
+  <div class="card">
+    <div class="head">
+      <h2 style="margin:0">كل اللي سجّلوا</h2>
+      <button class="refresh" id="refreshBtn" type="button">تحديث</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>${n}</b><span>عدد المسجّلين</span></div>
+      <div class="stat"><b>${n ? (Math.round(avgScore*10)/10) : "—"}</b><span>متوسط الدرجة من 97</span></div>
+      <div class="stat"><b>${n ? Math.round(avgPct) + "%" : "—"}</b><span>متوسط النسبة · أعلى ${n ? best : "—"}</span></div>
+    </div>
+    <div class="rows" id="rows">
+      ${n === 0 ? `<div class="empty">مفيش نتائج لسه.</div>` : rows.map(r=>`
+        <div class="row" data-id="${esc(r.id)}">
+          <div class="nm" title="${esc(r.name)}">${esc(r.name)}</div>
+          <div class="sc">${Number(r.score)} / ${Number(r.total)}</div>
+          <div class="pc">${Number(r.percent)}%</div>
+          <button class="del" type="button" data-del="${esc(r.id)}">مسح</button>
+          <div class="meta">${esc(fmtDate(r.created_at))} · الوقت: ${esc(fmtDur(r.duration_seconds))} · صح ${Number(r.mcq_correct)} · غلط ${Number(r.mcq_wrong)} · مقالي ${Number(r.essay_pts)}</div>
+        </div>`).join("")}
+    </div>
+    <p class="muted" style="margin-top:14px">مرتبة من الأحدث. «مسح» بيشيل السطر نهائيًا من قاعدة البيانات.</p>
+  </div>`;
+
+  document.getElementById("refreshBtn").onclick = load;
+  document.querySelectorAll("[data-del]").forEach(b=>{
+    b.onclick = ()=>{
+      const id = b.getAttribute("data-del");
+      if(!confirm("تمسح سطر ده نهائي؟")) return;
+      b.disabled = true;
+      rpc("exam_admin_delete", { p_pass: pass, p_id: id }).then(()=> load())
+        .catch(()=>{ b.disabled = false; alert("المسح ما نجحش. جرّب تحديث الصفحة."); });
+    };
+  });
+}
+
+function load(){
+  if(!pass){ renderLogin(); return; }
+  app.innerHTML = `<div class="card"><p class="muted">بنجيب النتائج…</p></div>`;
+  rpc("exam_admin_list", { p_pass: pass })
+    .then(rows=>{
+      if(!Array.isArray(rows)) throw new Error("bad");
+      renderList(rows);
+    })
+    .catch(e=>{
+      const msg = String((e && e.message) || "");
+      if(msg.indexOf("bad_password") >= 0){
+        pass = "";
+        try{ sessionStorage.removeItem("exam-admin-pass"); }catch(e2){}
+        renderLogin("اكتب كلمة السر تاني.");
+      } else {
+        renderLogin("مش عارف أوصل للنتائج دلوقتي. جرّب تاني.");
+      }
+    });
+}
+
+/* ---------- الوضع الفاتح/الداكن ---------- */
+const themeBtn = document.getElementById("themeBtn");
+function setTheme(t){
+  document.documentElement.setAttribute("data-theme", t);
+  themeBtn.textContent = t === "dark" ? "☀️ فاتح" : "🌙 داكن";
+  try{ localStorage.setItem("exam-theme", t); }catch(e){}
+}
+let saved = "light";
+try{ saved = localStorage.getItem("exam-theme") || "light"; }catch(e){}
+setTheme(saved);
+themeBtn.onclick = ()=> setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+
+load();
+</script>
+</body>
+</html>
