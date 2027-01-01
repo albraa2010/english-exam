@@ -358,6 +358,7 @@ function renderIntro(){
     renderMCQ(); window.scrollTo(0,0);
   };
   document.getElementById("startBtn").onclick = start;
+  nameBox.addEventListener("input", ()=>{ if(nameErr.textContent) nameErr.textContent = ""; });
   nameBox.addEventListener("keydown", ev=>{ if(ev.key === "Enter"){ ev.preventDefault(); start(); } });
 }
 
