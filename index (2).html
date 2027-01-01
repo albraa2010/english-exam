@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>امتحان الإنجليزي التفاعلي - تانية بكالوريا 2027</title>
+<style>
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --ink:#14213d; --muted:#5b6b8c; --line:#dfe5f1;
+  --brand:#1f5fbf; --brand2:#2fa36b; --ok:#1c8f57; --okbg:#e6f7ee; --bad:#c02b2b; --badbg:#fdeaea;
+  --half:#b7791f; --halfbg:#fdf4e3; --shadow:0 6px 24px rgba(20,33,61,.08);
+}
+[data-theme="dark"]{
+  --bg:#0e1420; --card:#18202f; --ink:#eaf0fb; --muted:#9fb0cd; --line:#2a3549;
+  --brand:#5b9bf3; --brand2:#4ecb8d; --ok:#54d39a; --okbg:#12301f; --bad:#ff7b7b; --badbg:#34161a;
+  --half:#f0c060; --halfbg:#332a15; --shadow:0 6px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",system-ui,-apple-system,Arial,sans-serif;
+  font-size:16px; line-height:1.6; -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 12px}
+.brand{font-weight:700;font-size:15px;color:var(--muted)}
+.iconbtn{
+  border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:12px;padding:7px 12px;font-size:14px;cursor:pointer;font-family:inherit;
+}
+.iconbtn:active{transform:scale(.97)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+h1{font-size:22px;margin:0 0 8px;line-height:1.4}
+h2{font-size:18px;margin:0 0 10px}
+p{margin:0 0 10px}
+.muted{color:var(--muted);font-size:14px}
+.btn{
+  display:block;width:100%;border:0;border-radius:14px;padding:14px 16px;font-size:16px;font-weight:700;
+  font-family:inherit;cursor:pointer;background:var(--brand);color:#fff;margin-top:10px;
+}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}
+.btn.green{background:var(--brand2)}
+.btn.small{width:auto;display:inline-block;padding:10px 16px;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.bar{height:9px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0 6px}
+.bar > i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2));width:0;transition:width .25s}
+.qmeta{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-weight:600}
+.tag{display:inline-block;font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px 10px;color:var(--muted);margin-bottom:10px}
+.qtext{font-size:17px;font-weight:600;direction:ltr;text-align:left;margin:6px 0 14px;line-height:1.55}
+.opts{display:grid;gap:9px}
+.opt{
+  display:flex;align-items:center;gap:10px;text-align:left;direction:ltr;
+  border:1.5px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:14px;padding:12px 14px;font-size:16px;font-family:inherit;cursor:pointer;
+}
+.opt:hover{border-color:var(--brand)}
+.opt .lbl{
+  flex:0 0 26px;height:26px;border-radius:8px;background:var(--bg);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--muted)
+}
+.opt.correct{border-color:var(--ok);background:var(--okbg)}
+.opt.correct .lbl{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt.wrong .lbl{background:var(--bad);color:#fff;border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;border-radius:14px;padding:12px 14px;font-size:15px;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--okbg);border:1px solid var(--ok);color:var(--ok)}
+.fb.no{background:var(--badbg);border:1px solid var(--bad);color:var(--bad)}
+.fb b{display:block;margin-bottom:4px}
+.fb .why{color:var(--ink);font-weight:500;direction:ltr;text-align:left;margin-top:6px}
+.fb .why.ar{direction:rtl;text-align:right}
+textarea{
+  width:100%;min-height:120px;border:1.5px solid var(--line);border-radius:14px;padding:12px;
+  font-family:inherit;font-size:16px;background:var(--bg);color:var(--ink);resize:vertical;direction:ltr;text-align:left
+}
+.model{margin-top:12px;border-radius:14px;padding:14px;background:var(--bg);border:1px solid var(--line);display:none}
+.model.show{display:block}
+.model h3{font-size:15px;margin:0 0 8px;color:var(--brand)}
+.model .ans{direction:ltr;text-align:left;font-size:15px;margin-bottom:10px}
+.model ul{margin:0;padding-inline-start:20px}
+.model li{font-size:14px;margin-bottom:5px}
+.grade{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+.grade button{
+  border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;
+  padding:11px 6px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer
+}
+.grade button.sel[data-v="1"]{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.grade button.sel[data-v="0.5"]{background:var(--halfbg);border-color:var(--half);color:var(--half)}
+.grade button.sel[data-v="0"]{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.score{text-align:center;padding:6px 0 2px}
+.score .big{font-size:44px;font-weight:800;color:var(--brand);line-height:1.1}
+.score .pct{font-size:20px;font-weight:700;color:var(--brand2)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.pill{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.pill b{display:block;font-size:20px}
+.rev{border-top:1px dashed var(--line);padding-top:12px;margin-top:12px}
+.rev .rq{direction:ltr;text-align:left;font-weight:600;margin-bottom:6px}
+.rev .ra{font-size:14px;direction:ltr;text-align:left}
+.rev .ra span{display:block}
+.good{color:var(--ok)} .wrongc{color:var(--bad)}
+.hidden{display:none}
+.foot{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
+@media (max-width:420px){ .qtext{font-size:16px} .opt{font-size:15px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">إنجليزي · تانية بكالوريا 2027</div>
+    <button class="iconbtn" id="themeBtn" type="button">🌙 داكن</button>
+  </div>
+  <div id="app"></div>
+  <div class="foot" id="foot"></div>
+</div>
+
+<script>
+/* ============ بنك الأسئلة ============ */
+const MCQ = [
+/* ---- الوحدة 1: Living Well ---- */
+{u:1,s:"الوحدة الأولى · كلمات",q:"Young children can be particularly ______ to criticism from adults.",o:["indifferent","sensitive","resistant","unaffected"],a:1,w:"sensitive = حسّاس؛ الأطفال بيتأثروا بسرعة بالنقد."},
+{u:1,s:"الوحدة الأولى · كلمات",q:"The report was ______ because it mentioned only the evidence supporting one side.",o:["neutral","selective","objective","balanced"],a:1,w:"selective = انتقائي؛ بيختار ناحية واحدة بس."},
+{u:1,s:"الوحدة الأولى · كلمات",q:"Using words such as “may” and “might” to avoid certainty is called ______.",o:["exaggeration","hedging","comparison","persuasion"],a:1,w:"hedging = تخفيف الجزم بالكلمات المحتملة."},
+{u:1,s:"الوحدة الأولى · كلمات",q:"In “Social media creates a toxic environment”, “toxic” is a/an ______.",o:["intensifier","rhetorical question","evaluative adjective","neutral expression"],a:2,w:"toxic صفة تقييمية (evaluative adjective)."},
+{u:1,s:"الوحدة الأولى · كلمات",q:"Early experiences can ______ the way children think about themselves.",o:["destroy","ignore","erase","shape"],a:3,w:"shape = تشكّل / تصوغ."},
+{u:1,s:"الوحدة الأولى · كلمات",q:"Better training can reduce the ______ between workers’ skills and job requirements.",o:["connection","similarity","agreement","gap"],a:3,w:"gap = الفجوة بين المهارات والمطلوب."},
+{u:1,s:"الوحدة الأولى · كلمات",q:"The article was ______ because it presented only one side of the argument.",o:["neutral","objective","partial","impartial"],a:2,w:"partial = متحيّز؛ ضد impartial."},
+{u:1,s:"الوحدة الأولى · كلمات",q:"“The speaker used a rhetorical question to make the audience think.” The adjective is closest in meaning to ______.",o:["persuasive","factual","literal","straightforward"],a:0,w:"rhetorical هنا = persuasive، سؤال بيقنع ويحرّك التفكير."},
+{u:1,s:"الوحدة الأولى · كلمات",q:"“The teacher used examples to highlight the main points.” The verb means ______.",o:["ignore","overlook","emphasize","hide"],a:2,w:"highlight = emphasize = يُبرز."},
+{u:1,s:"الوحدة الأولى · كلمات",q:"Receiving encouragement can improve a teenager’s confidence and ______.",o:["dissatisfaction","social comparison","self-esteem","bias"],a:2,w:"self-esteem = تقدير الذات."},
+{u:1,s:"الوحدة الأولى · كلمات",q:"“The scientist used hedging when he said the results might indicate a connection.” The noun has an antonymous meaning to ______.",o:["caution","certainty","hesitation","reservation"],a:1,w:"ضد hedging = certainty (اليقين)."},
+{u:1,s:"الوحدة الأولى · كلمات",q:"“Technology can transform the way students learn.” The verb has an antonymous meaning to ______.",o:["reshape","convert","alter","preserve"],a:3,w:"ضد transform = preserve (يحافظ على الوضع)."},
+
+/* ---- الوحدة 2: Leisure Time ---- */
+{u:2,s:"الوحدة الثانية · كلمات",q:"Teenagers should learn to set ______ so that screens do not take over their evenings.",o:["boundaries","replicas","collaborations","achievements"],a:0,w:"set boundaries = يحدد حدود."},
+{u:2,s:"الوحدة الثانية · كلمات",q:"The WHO recognised gaming disorder as a mental health ______ in 2019.",o:["condition","heritage","participation","access"],a:0,w:"mental health condition = حالة صحية نفسية."},
+{u:2,s:"الوحدة الثانية · كلمات",q:"Thirty minutes of creative work can lower the stress hormone ______.",o:["cortisol","resilience","anxiety","flow"],a:0,w:"cortisol = هرمون التوتر."},
+{u:2,s:"الوحدة الثانية · كلمات",q:"Being completely absorbed in a task is called a state of ______.",o:["distraction","flow","pressure","leisure"],a:1,w:"flow = الاندماج الكامل في المهمة."},
+{u:2,s:"الوحدة الثانية · كلمات",q:"Art makes the brain ______ rather than merely consume.",o:["produce","interfere","replicate","switch off"],a:0,w:"produce مقابل consume: الفن بيخلّي المخ ينتج."},
+{u:2,s:"الوحدة الثانية · كلمات",q:"Traditional art forms connect young people to their cultural ______.",o:["achievement","heritage","fitness","access"],a:1,w:"cultural heritage = التراث الثقافي."},
+{u:2,s:"الوحدة الثانية · كلمات",q:"Cost and location are ______ barriers that stop some teenagers playing sport.",o:["structural","addictive","mindful","fulfilling"],a:0,w:"structural barriers = عوائق بنيوية في البيئة."},
+{u:2,s:"الوحدة الثانية · كلمات",q:"Enjoyment is the strongest ______ of long-term participation in sport.",o:["predictor","boundary","replica","distraction"],a:0,w:"predictor = مؤشر/منبئ."},
+{u:2,s:"الوحدة الثانية · قواعد",q:"She ______ to learn new skills even though the course was difficult.",o:["enjoyed","avoided","wanted","finished"],a:2,w:"wanted + to + مصدر (infinitive)."},
+{u:2,s:"الوحدة الثانية · قواعد",q:"He decided to stop ______ so late at night.",o:["to game","gaming","game","gamed"],a:1,w:"stop + v-ing = يبطّل الفعل نفسه."},
+{u:2,s:"الوحدة الثانية · قواعد",q:"They agreed ______ with the school orchestra.",o:["playing","play","to play","played"],a:2,w:"agree + to + مصدر."},
+{u:2,s:"الوحدة الثانية · أفعال مركبة",q:"As the afternoon ______ on, the heat became harder to bear.",o:["wore","took","cut","switched"],a:0,w:"wear on = يمضي الوقت ببطء وتعب."},
+
+/* ---- الوحدة 3: Echoes of the Past ---- */
+{u:3,s:"الوحدة الثالثة · كلمات",q:"The temple’s ______ columns communicate the power of the ancient state.",o:["fragile","massive","submerged","random"],a:1,w:"massive = ضخمة."},
+{u:3,s:"الوحدة الثالثة · كلمات",q:"Each dynasty added to Karnak, so the site shows cultural ______.",o:["continuity","excavation","fragility","curiosity"],a:0,w:"continuity = استمرارية."},
+{u:3,s:"الوحدة الثالثة · كلمات",q:"The names of the kings were ______ on the walls in hieroglyphs.",o:["verified","inscribed","submerged","accumulated"],a:1,w:"inscribed = محفورة/منقوشة."},
+{u:3,s:"الوحدة الثالثة · كلمات",q:"A ______ decides which objects a museum displays and how they are described.",o:["curator","visitor","excavator","linguist"],a:0,w:"curator = أمين المتحف."},
+{u:3,s:"الوحدة الثالثة · كلمات",q:"The collection is arranged in ______ order, from the earliest period to the latest.",o:["random","chronological","multilingual","significant"],a:1,w:"chronological = حسب الترتيب الزمني."},
+{u:3,s:"الوحدة الثالثة · كلمات",q:"Labels in Arabic, English and French make the museum ______ to tourists.",o:["inaccessible","fragile","accessible","massive"],a:2,w:"accessible = سهل الوصول/متاح."},
+{u:3,s:"الوحدة الثالثة · كلمات",q:"______ laboratories protect fragile pieces from damage.",o:["Conservation","Excavation","Documentation","Devotion"],a:0,w:"conservation = حفظ وترميم."},
+{u:3,s:"الوحدة الثالثة · كلمات",q:"The ruins were found under the water near the coast. They were ______.",o:["submerged","inscribed","accumulated","multilingual"],a:0,w:"submerged = مغمورة تحت الماء."},
+{u:3,s:"الوحدة الثالثة · كلمات",q:"Before you share a historical claim, you should ______ it with another source.",o:["assume","verify","ignore","spread"],a:1,w:"verify = يتحقق."},
+{u:3,s:"الوحدة الثالثة · كلمات",q:"A photo posted ______ can make an old event look recent.",o:["out of context","in order","on display","at first glance"],a:0,w:"out of context = خارج سياقه."},
+{u:3,s:"الوحدة الثالثة · قواعد",q:"______ the museum is very large, visitors find their way easily.",o:["Despite","Although","However","Because"],a:1,w:"Although + جملة كاملة (concession)."},
+{u:3,s:"الوحدة الثالثة · قواعد",q:"______ its modern design, the GEM places ancient history at its heart.",o:["Although","Even though","Despite","While"],a:2,w:"Despite + اسم/gerund، من غير جملة."},
+
+/* ---- الوحدة 4: The Power of Choice ---- */
+{u:4,s:"الوحدة الرابعة · كلمات",q:"Poor ______ makes bread and vegetables go bad quickly in small shops.",o:["storage","generosity","urgency","purchase"],a:0,w:"storage = التخزين."},
+{u:4,s:"الوحدة الرابعة · كلمات",q:"The report says food waste has risen ______ over the last ten years.",o:["slightly","significantly","rarely","hardly"],a:1,w:"significantly = بدرجة كبيرة."},
+{u:4,s:"الوحدة الرابعة · كلمات",q:"To ______ food waste, families should buy only what they need.",o:["increase","reduce","purchase","stock"],a:1,w:"reduce = يقلل."},
+{u:4,s:"الوحدة الرابعة · كلمات",q:"We can use ______ food in a new meal instead of throwing it away.",o:["leftover","fresh","urgent","loyal"],a:0,w:"leftover = فاضل من الأكل."},
+{u:4,s:"الوحدة الرابعة · أفعال مركبة",q:"Many shoppers ______ for a trick when a price looks too low.",o:["fall","give","cut","pay"],a:0,w:"fall for = يقع في الفخ."},
+{u:4,s:"الوحدة الرابعة · كلمات",q:"______ makes people more afraid of losing an offer than of missing a gain.",o:["Loss aversion","Generosity","Confusion","Brand culture"],a:0,w:"loss aversion = كراهية الخسارة."},
+{u:4,s:"الوحدة الرابعة · كلمات",q:"Countdown timers create a sense of ______ so that you buy quickly.",o:["clarity","urgency","loyalty","storage"],a:1,w:"urgency = إلحاح/استعجال."},
+{u:4,s:"الوحدة الرابعة · كلمات",q:"A ______ is something done to deceive people, often in adverts.",o:["trick","purchase","recommendation","discount"],a:0,w:"trick = حيلة/خدعة."},
+{u:4,s:"الوحدة الرابعة · كلمات",q:"Strong ______ means customers keep buying the same brand again and again.",o:["brand loyalty","food waste","loss aversion","supply chain"],a:0,w:"brand loyalty = الولاء للعلامة التجارية."},
+{u:4,s:"الوحدة الرابعة · أفعال مركبة",q:"Apps are designed to hold your ______ for as long as possible.",o:["attention","generosity","storage","confusion"],a:0,w:"hold your attention = يمسك انتباهك."},
+{u:4,s:"الوحدة الرابعة · قواعد",q:"______ food waste is a serious problem. (fronting)",o:["In Egypt","Egypt is","Egypt has","Egypt food"],a:0,w:"fronting: تقديم الظرف In Egypt في أول الجملة."},
+{u:4,s:"الوحدة الرابعة · قواعد",q:"Food waste ______ a serious problem in recent years.",o:["becomes","has become","became","is becoming"],a:1,w:"in recent years + present perfect."},
+
+/* ---- الوحدة 5: The Greenhouse Effect ---- */
+{u:5,s:"الوحدة الخامسة · كلمات",q:"Temperatures are rising at an ______ rate, which worries scientists.",o:["fertile","sustainable","renewable","alarming"],a:3,w:"alarming rate = بمعدل ينذر بالخطر."},
+{u:5,s:"الوحدة الخامسة · كلمات",q:"The storm reached an ______ that destroyed whole villages.",o:["intensity","consensus","fraction","ecosystem"],a:0,w:"intensity = شدة."},
+{u:5,s:"الوحدة الخامسة · كلمات",q:"The variety of plant and animal life in an area is its ______.",o:["emission","biodiversity","bleaching","acidification"],a:1,w:"biodiversity = التنوع الحيوي."},
+{u:5,s:"الوحدة الخامسة · كلمات",q:"Warmer oceans cause coral ______, which turns reefs white.",o:["storage","consensus","bleaching","fertilising"],a:2,w:"coral bleaching = ابيضاض المرجان."},
+{u:5,s:"الوحدة الخامسة · كلمات",q:"Farmers need ______ soil to grow enough food for the population.",o:["fertile","fragile","alarming","barren"],a:0,w:"fertile = خصبة."},
+{u:5,s:"الوحدة الخامسة · كلمات",q:"There is a scientific ______ that human activity is warming the planet.",o:["fraction","consensus","hurricane","intensity"],a:1,w:"consensus = إجماع علمي."},
+{u:5,s:"الوحدة الخامسة · كلمات",q:"Only a ______ of the world’s energy comes from solar power today.",o:["intensity","fraction","consensus","ecosystem"],a:1,w:"a fraction = جزء صغير."},
+{u:5,s:"الوحدة الخامسة · كلمات",q:"Solar and wind power are ______ sources because they never run out.",o:["fertile","alarming","fossil","renewable"],a:3,w:"renewable = متجددة."},
+{u:5,s:"الوحدة الخامسة · كلمات",q:"Cutting carbon ______ is the main goal of the energy transition.",o:["ecosystems","hurricanes","fractions","emissions"],a:3,w:"carbon emissions = انبعاثات الكربون."},
+{u:5,s:"الوحدة الخامسة · كلمات",q:"Benban solar park supports a ______ future for Egypt’s energy.",o:["sustainable","fragile","intermittent","alarming"],a:0,w:"sustainable = مستدام."},
+{u:5,s:"الوحدة الخامسة · كلمات",q:"The main problem with solar power is its ______ — it does not work at night.",o:["consensus","intermittency","intensity","biodiversity"],a:1,w:"intermittency = الانقطاع/عدم الاستمرارية."},
+{u:5,s:"الوحدة الخامسة · كلمات",q:"Burning ______ fuels releases greenhouse gases.",o:["fertile","sustainable","renewable","fossil"],a:3,w:"fossil fuels = الوقود الأحفوري."},
+
+/* ---- القصة: العالم المفقود ---- */
+{u:6,s:"القصة · الفصل 1",q:"How old is Malone at the start of the story?",o:["twenty","twenty-three","thirty","nineteen"],a:1,w:"مالون عنده 23 سنة، مراسل في Daily Gazette بلندن."},
+{u:6,s:"القصة · الفصل 1",q:"Why does Gladys Hungerton refuse Malone?",o:["She loves someone else","She wants a man who has done something brave","He is too poor","She is leaving London"],a:1,w:"جلاديس بترفضه بلطف: بتحب الراجل اللي عمل حاجة شجاعة."},
+{u:6,s:"القصة · الفصل 1",q:"According to Gladys, courage comes from ______.",o:["approval","character","money","luck"],a:1,w:"تعريفها: الشجاعة من الشخصية مش من طلب رضا الناس."},
+{u:6,s:"القصة · الفصل 1",q:"Who gives Malone the assignment to interview Challenger?",o:["McArdle","Summerlee","Roxton","Austin"],a:0,w:"McArdle رئيس التحرير هو اللي كلّفه."},
+{u:6,s:"القصة · الفصل 1",q:"Why does Malone pretend to be a science student?",o:["Challenger hates journalists","He wants a job","To meet Gladys","To sell a story"],a:0,w:"لأن شالنجر بيكره الصحفيين، من غير التنكر مش هيخش البيت."},
+{u:6,s:"القصة · الفصل 1",q:"Mrs Challenger warns Malone that George is a perfectly ______ person.",o:["impossible","friendly","ordinary","generous"],a:0,w:"جملة التحذير: “George is a perfectly impossible person.”"},
+{u:6,s:"القصة · الفصل 3",q:"The envelope opened at Manaos at noon on 15 July contained ______.",o:["a map","a blank sheet","a letter from Gladys","a photograph"],a:1,w:"الظرف كان فيه ورقة فاضية — شالنجر بيحتفظ بالسيطرة."},
+{u:6,s:"القصة · الفصل 2",q:"Why is Maple White’s sketchbook important?",o:["It was the first evidence Malone could see","It proved Challenger was lying","It was a gift from Gladys","It showed the way home"],a:0,w:"دفتر الرسم هو أول دليل ملموس: الجرف الأحمر وبرج الصخر والشجرة."},
+{u:6,s:"القصة · الفصل 4",q:"Why does the writer end Chapter 4 on the cut bridge?",o:["To end the story","The proof they wanted now traps them","To introduce Zambo","To show Roxton’s courage"],a:1,w:"قطع الكوبري سدّ الطريق وراهم: الدليل اللي جم عشانه بقى سجن."},
+{u:6,s:"القصة · الفصل 5",q:"Why is the iguanodon a turning point?",o:["It is the first living evidence","It attacks the camp","It shows the way out","It belongs to Gomez"],a:0,w:"أول دليل حي: مش عظمة ولا صورة، حيوانات بتتحرك قدامهم."},
+
+/* ---- القواعد: الترم كامل ---- */
+{u:7,s:"القواعد · relative clauses",q:"Adolescents ______ sleep under seven hours report more anxiety.",o:["who","which","whose","whom"],a:0,w:"who للعاقل في relative clause."},
+{u:7,s:"القواعد · participial phrases",q:"______ regularly, people reduce the risk of disease.",o:["Exercising","Exercise","To exercise","Exercised"],a:0,w:"participial phrase = v+ing في بداية الجملة."},
+{u:7,s:"القواعد · reported speech",q:"“I am tired.” → He said he ______ tired.",o:["is","was","has been","will be"],a:1,w:"كلام مباشر مضارع → past في الكلام المنقول."},
+{u:7,s:"القواعد · reported speech",q:"“I saw it.” → She said she ______ seen it.",o:["has","had","was","did"],a:1,w:"past → past perfect في الكلام المنقول."},
+{u:7,s:"القواعد · conditionals",q:"If the study had included more schools, the findings ______ stronger.",o:["will be","would be","would have been","are"],a:2,w:"Third conditional: if + had + p.p. → would have + p.p."},
+{u:7,s:"القواعد · conditionals",q:"______ emissions fall, temperatures will keep rising.",o:["Unless","If","Provided","As long as"],a:0,w:"unless = if not؛ المعنى: لو الانبعاثات ما نزلتش."},
+{u:7,s:"القواعد · inversion",q:"Rarely ______ governments acted so quickly.",o:["have","has","did","had"],a:0,w:"بعد Rarely بيحصل inversion: Rarely have governments acted…"},
+{u:7,s:"القواعد · inversion",q:"Not only ______ the museum open late, but it also broke records.",o:["it did","did it","it was","was it"],a:1,w:"Not only + did + فاعل + مصدر (inversion)."}
+];
+
+/* ============ الأسئلة المقالية ============ */
+const ESSAY = [
+{s:"الوحدة الأولى",q:"To what extent do you think social media gives a realistic picture of life?",
+ model:"Social media rarely gives a realistic picture: platforms work as highly curated stages, and the 2023 study links heavy image-based use to low self-esteem and body dissatisfaction.",
+ pts:["توضيح إن الصورة مش واقعية (curated / selective).","ذكر highlight-reel effect: الناس بتنشر أحسن لحظاتها بس.","ربط الدراسة (2023) باستخدام الصور وانخفاض self-esteem و body dissatisfaction.","جملة ختامية: المشاهد بياخد الجزء المختار على إنه الصورة الكاملة."]},
+{s:"الوحدة الثانية",q:"Explain the “flow” state and give ONE example from the arts text.",
+ model:"Flow is complete absorption in a meaningful task; thirty minutes of drawing, music or writing lowers cortisol and gives emotional recovery. Example: losing yourself in a painting so that time slows down.",
+ pts:["تعريف flow: اندماج كامل في مهمة ليها معنى.","ذكر فايدة: 30 دقيقة فن بتقلل cortisol.","مثال من النص (رسم / موسيقى / كتابة).","جملة عن النتيجة: استرجاع نفسي/إحساس بالوقت."]},
+{s:"الوحدة الثالثة",q:"In what way does a museum act as a “storyteller” rather than a collection of objects?",
+ model:"It selects, orders and describes objects, so curation creates a narrative: chronology, labels and lighting tell the visitor what matters and how to read the past.",
+ pts:["الفكرة: المتحف بيختار ويرتب ويوصف.","ذكر chronological order.","ذكر اللافتات (labels) والإضاءة/العرض كوسيلة سرد.","نتيجة: الزائر بيخرج بقصة مش مجرد أشياء."]},
+{s:"الوحدة الرابعة",q:"What are the three main causes of food waste, and which is the most serious?",
+ model:"Overbuying, poor storage, and festivals and celebrations; poor storage is the most serious because it destroys food silently before it is ever used.",
+ pts:["السبب الأول: overbuying (شراء زيادة).","السبب الثاني: poor storage.","السبب الثالث: festivals and celebrations.","تحديد الأشد خطورة + تعليل (poor storage بيهلك الأكل قبل استخدامه)."]},
+{s:"الوحدة الخامسة",q:"To what extent can renewable energy replace fossil fuels?",
+ model:"Partly: renewables are cheap and clean, but intermittency and storage still limit them, so they can replace most fossil fuels with investment, not all at once.",
+ pts:["ذكر ميزة: cheap and clean / بتقلل emissions.","ذكر القيد: intermittency (مش شغالة بالليل).","ذكر مشكلة التخزين storage.","حكم متوازن: replace most, not all."]},
+{s:"القصة · الفصل 1",q:"Why does Malone win Challenger’s respect?",
+ model:"He refuses to press charges and says it was partly his fault, so honesty matters more to him than a story.",
+ pts:["إن مالون ما عملش شكوى (refused to press charges).","إنه قال إن الغلط جزء منه.","النتيجة: الصدق أهم عنده من القصة.","ربط بالشخصية: Challenger بيختبر الناس."]},
+{s:"القصة · الفصل 5",q:"Why is the iguanodon a turning point?",
+ model:"It is the first living evidence: not a bone or a photograph, but animals moving in front of them.",
+ pts:["ذكر إنه أول دليل حي (living evidence).","المقارنة: مش عظمة ولا صورة.","التأثير: الخلاف العلمي بقى ليه إجابة حقيقية.","ربط بالبعثة/شالنجر."]},
+{s:"القصة · الفصل 4",q:"Why does the writer end Chapter 4 on the cut bridge?",
+ model:"To close the door behind the characters: the proof they wanted now traps them.",
+ pts:["ذكر قطع الكوبري (Gomez cuts it).","إن البعثة بقت محبوسة (no way back).","النتيجة الدرامية: الدليل اللي جم عشانه بقى سجن.","ربط بعنوان الفصل Into the Unknown."]},
+{s:"القواعد",q:"Rewrite with Despite: 1) Although the museum is huge, visitors find their way easily. 2) It is modern. The GEM honours ancient history.",
+ model:"1) Despite the museum’s huge size, visitors find their way easily. / Despite being huge, the museum’s visitors find their way easily. 2) Despite its modern design, the GEM honours ancient history.",
+ pts:["Despite + اسم أو gerund، مش جملة كاملة.","الجملة الأولى اتحولت صح (the museum’s huge size / being huge).","الجملة الثانية اتحولت صح (its modern design).","المعنى محفوظ من غير تغيير."]},
+{s:"القواعد",q:"Report these sentences: 1) “I am tired.” 2) “Where is the ticket office?”",
+ model:"1) He said (that) he was tired. 2) She asked where the ticket office was.",
+ pts:["said + past: he was tired.","السؤال بـ asked (مش said).","ترتيب السؤال اتغير: where the ticket office was.","مفيش do/does في الكلام المنقول."]},
+{s:"تحليل · الوحدتان 1 و2",q:"Is physical activity more important than diet for teenagers’ well-being? Justify your position.",
+ model:"Both matter and neither replaces the other: exercise improves mood, sleep and self-esteem, while poor nutrition is linked to fatigue and poor concentration, so the answer depends on the balance of the two.",
+ pts:["ذكر فايدة النشاط: mood / sleep / self-esteem.","ذكر فايدة الأكل: تركيز وطاقة.","عدم تفضيل واحد على الآخر بشكل مطلق.","دليل من النص (WHO 60 minutes / poor nutrition)."]}
+];
+
+/* ============ حالة الامتحان ============ */
+const TOTAL_MCQ = MCQ.length, TOTAL_ESSAY = ESSAY.length, TOTAL_PTS = TOTAL_MCQ + TOTAL_ESSAY;
+let state = null, attempt = 0;
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function buildAttempt(shouldShuffle){
+  let list;
+  if(shouldShuffle){ list = shuffle(MCQ.map((q,i)=>i)); }
+  else { list = MCQ.map((q,i)=>i); }
+  const qs = list.map(idx=>{
+    const src = MCQ[idx];
+    const order = shuffle([0,1,2,3]);
+    const opts = order.map(k=>src.o[k]);
+    const a = order.indexOf(src.a);
+    return {src, opts, a, picked:null};
+  });
+  return {qs, i:0, phase:"mcq", essays: ESSAY.map(e=>({...e, text:"", grade:null, shown:false}))};
+}
+
+const app = document.getElementById("app");
+const foot = document.getElementById("foot");
+
+function pct(){ const total = state.qs.length + state.essays.length;
+  const done = state.phase==="essay" ? state.qs.length + state.i : state.i;
+  return Math.round(done/total*100); }
+
+function progressHTML(label){
+  return `<div class="bar"><i style="width:${pct()}%"></i></div>
+  <div class="qmeta"><span>${label}</span><span>${pct()}%</span></div>`;
+}
+
+/* ---------- شاشة البداية ---------- */
+function renderIntro(){
+  foot.textContent = "";
+  app.innerHTML = `
+  <div class="card">
+    <h1>امتحان الإنجليزي التفاعلي</h1>
+    <p class="muted">تانية بكالوريا · الترم الأول — الوحدات 1–5 + القصة + القواعد</p>
+    <div class="split">
+      <div class="pill"><b>${TOTAL_MCQ}</b><span class="muted">سؤال اختيار من متعدد</span></div>
+      <div class="pill"><b>${TOTAL_ESSAY}</b><span class="muted">سؤال مقالي</span></div>
+    </div>
+    <p class="muted">الاختيار من متعدد: تختار الإجابة، يظهر فورًا صح ولا غلط مع السبب، وبعدها «التالي».
+    المقالي: تكتب إجابتك، تشوف نموذج الإجابة ونقاط التصحيح، وتقيّم نفسك (صح / نص / غلط).</p>
+    <p class="muted">الدرجة النهائية من ${TOTAL_PTS}.</p>
+    <button class="btn" id="startBtn" type="button">ابدأ الامتحان</button>
+  </div>`;
+  document.getElementById("startBtn").onclick = ()=>{ state = buildAttempt(false); renderMCQ(); window.scrollTo(0,0); };
+}
+
+/* ---------- سؤال اختيار من متعدد ---------- */
+function renderMCQ(){
+  const q = state.qs[state.i];
+  const n = state.i+1;
+  app.innerHTML = `
+  <div class="card">
+    ${progressHTML(`سؤال ${n} من ${TOTAL_MCQ}`)}
+    <div class="tag">${q.src.s}</div>
+    <div class="qtext">${q.src.q}</div>
+    <div class="opts" id="opts">
+      ${q.opts.map((o,k)=>`<button class="opt" type="button" data-k="${k}">
+        <span class="lbl">${"ABCD"[k]}</span><span>${o}</span></button>`).join("")}
+    </div>
+    <div class="fb" id="fb"></div>
+    <button class="btn hidden" id="nextBtn" type="button">التالي</button>
+  </div>`;
+  const fb = document.getElementById("fb");
+  const nextBtn = document.getElementById("nextBtn");
+  document.querySelectorAll(".opt").forEach(b=>{
+    b.onclick = ()=>{
+      if(q.picked!==null) return;
+      const k = +b.dataset.k;
+      q.picked = k;
+      document.querySelectorAll(".opt").forEach((el,idx)=>{
+        el.disabled = true;
+        if(idx===q.a) el.classList.add("correct");
+        if(idx===k && k!==q.a) el.classList.add("wrong");
+      });
+      const ok = k===q.a;
+      fb.className = "fb show " + (ok?"ok":"no");
+      fb.innerHTML = `<b>${ok?"إجابة صحيحة ✅":"إجابة غلط ❌ — الصح: "+"ABCD"[q.a]+") "+q.opts[q.a]}</b>
+        <div class="why ar">${q.src.w}</div>`;
+      nextBtn.classList.remove("hidden");
+      nextBtn.focus({preventScroll:true});
+    };
+  });
+  nextBtn.onclick = ()=>{
+    state.i++;
+    if(state.i < state.qs.length) renderMCQ();
+    else { state.phase="essay"; state.i=0; renderEssay(); }
+    window.scrollTo(0,0);
+  };
+}
+
+/* ---------- سؤال مقالي ---------- */
+function renderEssay(){
+  const e = state.essays[state.i];
+  const n = state.i+1;
+  app.innerHTML = `
+  <div class="card">
+    ${progressHTML(`مقالي ${n} من ${TOTAL_ESSAY}`)}
+    <div class="tag">${e.s}</div>
+    <div class="qtext">${e.q}</div>
+    <textarea id="ansBox" placeholder="اكتب إجابتك هنا بالإنجليزي...">${e.text}</textarea>
+    <button class="btn ghost" id="showBtn" type="button">شوف الإجابة النموذجية</button>
+    <div class="model" id="model">
+      <h3>الإجابة النموذجية</h3>
+      <div class="ans">${e.model}</div>
+      <h3>نقاط التصحيح — لازم يكون مكتوب:</h3>
+      <ul>${e.pts.map(p=>`<li>${p}</li>`).join("")}</ul>
+      <h3 style="margin-top:12px">قيّم إجابتك بنفسك:</h3>
+      <div class="grade" id="grade">
+        <button type="button" data-v="1">صح كامل<br><span class="muted">1</span></button>
+        <button type="button" data-v="0.5">نص الإجابة<br><span class="muted">0.5</span></button>
+        <button type="button" data-v="0">غلط<br><span class="muted">0</span></button>
+      </div>
+    </div>
+    <button class="btn hidden" id="nextBtn" type="button">${state.i+1<TOTAL_ESSAY?"التالي":"شوف النتيجة"}</button>
+  </div>`;
+  const box = document.getElementById("ansBox");
+  const showBtn = document.getElementById("showBtn");
+  const model = document.getElementById("model");
+  const nextBtn = document.getElementById("nextBtn");
+  box.oninput = ()=>{ e.text = box.value; };
+  if(e.shown){ model.classList.add("show"); showBtn.classList.add("hidden"); nextBtn.classList.remove("hidden"); }
+  showBtn.onclick = ()=>{ e.text = box.value; e.shown = true; model.classList.add("show"); showBtn.classList.add("hidden"); nextBtn.classList.remove("hidden"); };
+  document.querySelectorAll("#grade button").forEach(b=>{
+    if(e.grade!==null && +b.dataset.v===e.grade) b.classList.add("sel");
+    b.onclick = ()=>{
+      e.grade = +b.dataset.v;
+      document.querySelectorAll("#grade button").forEach(x=>x.classList.remove("sel"));
+      b.classList.add("sel");
+    };
+  });
+  nextBtn.onclick = ()=>{
+    e.text = box.value;
+    if(e.grade===null){ alert("قيّم إجابتك الأول: صح / نص / غلط"); return; }
+    state.i++;
+    if(state.i < state.essays.length) renderEssay();
+    else renderResult();
+    window.scrollTo(0,0);
+  };
+}
+
+/* ---------- النتيجة ---------- */
+function renderResult(){
+  state.phase = "result";
+  const mcqRight = state.qs.filter(q=>q.picked===q.a).length;
+  const essayPts = state.essays.reduce((s,e)=>s+(e.grade||0),0);
+  const score = mcqRight + essayPts;
+  const percent = Math.round(score/TOTAL_PTS*100);
+  const wrong = state.qs.filter(q=>q.picked!==q.a);
+  app.innerHTML = `
+  <div class="card">
+    <div class="score">
+      <div class="muted">درجتك</div>
+      <div class="big">${score} / ${TOTAL_PTS}</div>
+      <div class="pct">${percent}%</div>
+    </div>
+    <div class="split">
+      <div class="pill"><b>${mcqRight} / ${TOTAL_MCQ}</b><span class="muted">اختيار من متعدد</span></div>
+      <div class="pill"><b>${essayPts} / ${TOTAL_ESSAY}</b><span class="muted">مقالي (تقييمك)</span></div>
+    </div>
+    <h2>مراجعة غلطاتك (${wrong.length})</h2>
+    ${wrong.length===0?`<p class="muted">مفيش ولا غلطة في الاختيار من متعدد 🎉</p>`:""}
+    ${wrong.map(q=>`
+      <div class="rev">
+        <div class="tag">${q.src.s}</div>
+        <div class="rq">${q.src.q}</div>
+        <div class="ra">
+          <span class="wrongc">إجابتك: ${q.picked===null?"—":q.opts[q.picked]}</span>
+          <span class="good">الصح: ${q.opts[q.a]}</span>
+          <span style="color:var(--muted)">${q.src.w}</span>
+        </div>
+      </div>`).join("")}
+    <h2 style="margin-top:20px">المقالي</h2>
+    ${state.essays.map((e,i)=>{
+      const g = e.grade===1?"صح كامل":e.grade===0.5?"نص الإجابة":"غلط";
+      const cls = e.grade===1?"good":e.grade===0.5?"":(e.grade===0?"wrongc":"");
+      return `<div class="rev"><div class="tag">${e.s}</div>
+        <div class="rq">${i+1}) ${e.q}</div>
+        <div class="ra"><span class="${cls}">تقييمك: ${g}</span></div></div>`;
+    }).join("")}
+    <button class="btn" id="againBtn" type="button">أعد الامتحان (بترتيب مختلف)</button>
+  </div>`;
+  document.getElementById("againBtn").onclick = ()=>{ attempt++; state = buildAttempt(true); renderMCQ(); window.scrollTo(0,0); };
+  foot.textContent = "امتحان تدريبي على منهج الترم الأول — الإجابات من ملفات الشرح.";
+}
+
+/* ---------- الوضع الفاتح/الداكن ---------- */
+const themeBtn = document.getElementById("themeBtn");
+function setTheme(t){
+  document.documentElement.setAttribute("data-theme", t);
+  themeBtn.textContent = t==="dark" ? "☀️ فاتح" : "🌙 داكن";
+  try{ localStorage.setItem("exam-theme", t); }catch(e){}
+}
+let saved = "light";
+try{ saved = localStorage.getItem("exam-theme") || "light"; }catch(e){}
+setTheme(saved);
+themeBtn.onclick = ()=> setTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark");
+
+renderIntro();
+</script>
+</body>
+</html>
